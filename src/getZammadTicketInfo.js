@@ -1,24 +1,27 @@
 import dotenv from 'dotenv';
 import fetch from 'node-fetch';
 import logger from './logger.js';
+import {zammadBaseUrl, zammadAuthHeader} from './zammadConfig.js';
 dotenv.config();
 
-const maya_token = process.env.MAYA_ZAMMAD_TOKEN;
-const token_maya = "Bearer " + maya_token;
+const token_maya = zammadAuthHeader();
 const myHeaders = new Headers();
 myHeaders.append("Content-Type", "application/json");
 myHeaders.append("Authorization", token_maya);    
 myHeaders.append("Accept", '*/*');
 const mayaHeaders = {headers: myHeaders};
 
-const zammadBaseUrl = 'https://support.humanbrainproject.eu/';
-//https://support.humanbrainproject.eu/#ticket/zoom/{ticket_id} 
+//https://support.ebrains.eu/#ticket/zoom/{ticket_id} 
 
 const searchTitle = 'Request for externally hosted datasets';
 export async function zammadTicket (ticketId) {
     try {
         const articleUrl = `${zammadBaseUrl}/api/v1/tickets/${ticketId}`;
         const response = await fetch(articleUrl, mayaHeaders); 
+        if (!response.ok) {
+            // e.g. 401 invalid token, 403 not allowed (or the Authorization header was lost in a redirect), 404 no such ticket
+            throw new Error(`Zammad answered ${response.status} ${response.statusText} for ticket ${ticketId} at ${zammadBaseUrl}`);
+        }
         const data = await response.json();
         const dataTitle = data.title;
         logger.info(`Submitted ticket title in zammad: ${dataTitle}`);
