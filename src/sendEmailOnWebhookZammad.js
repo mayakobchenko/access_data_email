@@ -2,11 +2,10 @@ import dotenv from 'dotenv';
 import {emailHtmlText} from './htmlEmail.js';
 import logger from './logger.js';
 import fetch from 'node-fetch';
+import {zammadBaseUrl, zammadAuthHeader} from './zammadConfig.js';
 dotenv.config();
 
-const maya_token = process.env.MAYA_ZAMMAD_TOKEN;
-const token_maya = "Bearer " + maya_token;
-const zammadBaseUrl = 'https://support.humanbrainproject.eu/';
+const token_maya = zammadAuthHeader();
 const urlSendEmail = `${zammadBaseUrl}/api/v1/ticket_articles`;
 
 export async function sendEmailOnWebhookZammad(contactPersonName, recipientEmail, positionContact, institution, departm, purposeAccess, dataTitle, dataset_uuid, ticketId, nameCustodian, surnameCustodian, emailCustodian) { 

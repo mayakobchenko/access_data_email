@@ -3,14 +3,13 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import fetch from 'node-fetch';
 import {notificationError} from './htmlNotificationError.js'; 
+import {zammadBaseUrl, zammadAuthHeader} from './zammadConfig.js';
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const maya_token = process.env.MAYA_ZAMMAD_TOKEN;
-const token_maya = "Bearer " + maya_token;
-const zammadBaseUrl = 'https://support.humanbrainproject.eu/';
+const token_maya = zammadAuthHeader();
 const urlSendEmail = `${zammadBaseUrl}/api/v1/ticket_articles`;
 
 async function errorNotificationZammad(ticketId, supportTicketId, submissionId, logFilePath, emailSupport) { 
