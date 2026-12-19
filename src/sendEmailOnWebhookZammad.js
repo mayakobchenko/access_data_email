@@ -3,6 +3,7 @@ import {emailHtmlText} from './htmlEmail.js';
 import logger from './logger.js';
 import fetch from 'node-fetch';
 import {zammadBaseUrl, zammadAuthHeader} from './zammadConfig.js';
+import {deliveryPlan} from './testMode.js';
 dotenv.config();
 
 const token_maya = zammadAuthHeader();
@@ -11,9 +12,10 @@ const urlSendEmail = `${zammadBaseUrl}/api/v1/ticket_articles`;
 export async function sendEmailOnWebhookZammad(contactPersonName, recipientEmail, positionContact, institution, departm, purposeAccess, dataTitle, dataset_uuid, ticketId, nameCustodian, surnameCustodian, emailCustodian) { 
     //text of the email to the data custodian
     const emailHtml = emailHtmlText(contactPersonName, recipientEmail, positionContact, institution, departm, purposeAccess, dataTitle, dataset_uuid, nameCustodian, surnameCustodian);
+    const plan = deliveryPlan(emailCustodian, 'Data access request');
     const content = {
         "ticket_id": ticketId,  
-        "subject": "Data access request",
+        "subject": plan.subject,
         "body": emailHtml,
         "content_type": "text/html",
         "type": "email",
@@ -23,8 +25,13 @@ export async function sendEmailOnWebhookZammad(contactPersonName, recipientEmail
         //"internal": true,  //set true if wnat to be hidden from external user
         // "from":"curation-support@ebrains.eu", -- fails at SMTP
         "origin_by_id": "1292",
-        "to": emailCustodian  //data custodian email
+        "to": plan.to  //data custodian email
     };
+    if (!plan.send) {
+        logger.info(`TEST: would send the custodian email on ticket ${ticketId} to ${plan.to}, subject "${plan.subject}" (${plan.note})`);
+        return;
+    }
+    if (plan.note) logger.warn(plan.note);
     try {
         const response = await fetch(urlSendEmail, {
             method: 'post',
