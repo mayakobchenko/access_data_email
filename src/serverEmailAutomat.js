@@ -15,6 +15,7 @@ import {zammadTicket} from './getZammadTicketInfo.js';
 import { sendReply } from './sendReplyRequester.js';
 import { webhookAllowed, authConfigured } from './webhookAuth.js';
 import { createHandledTickets } from './handledTickets.js';
+import { testModeText } from './testMode.js';
 
 //intended to send the data link to the data custodian, but emails get spam filtered
 //changed the webhook playload, no need for extractSubmissionId
@@ -181,5 +182,6 @@ process.on('unhandledRejection', (reason) => {
 
 app.listen(port, async () => {
     logger.info(`Server is running on port ${port}`);
+    if (testModeText()) logger.warn(testModeText());
     if (!authConfigured(webhookAuth)) logger.warn('WEBHOOK_SECRET / WEBHOOK_BEARER_TOKEN are not set: the webhook endpoint accepts calls from anyone');
 });
